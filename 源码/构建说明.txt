@@ -1,0 +1,24 @@
+Echo · 音频工坊 源码
+
+环境：Windows x64、.NET 10 SDK、WPF。进入此目录后运行：
+dotnet publish .\app\Echo.csproj -c Release -o .\publish
+发布程序携带 .NET 运行时。应用图标为 echo.ico，窗口内头像为 avatar.png。
+Styles.xaml 和目录选择窗口沿用同一工作区 Ember 粒子工坊的设计组件。Lucide 图标许可见 Lucide-LICENSE.txt。
+
+引擎与界面测试：
+dotnet run --project .\wavcheck\WavCheck.csproj -c Release
+dotnet run --project .\batchcheck\batchcheck.csproj -c Release
+dotnet run --project .\playercheck\PlayerCheck.csproj -c Release
+dotnet run --project .\evtcheck\evtcheck.csproj -c Release
+dotnet run --project .\uitest\UiTest.csproj -c Release -- "..\..\预览" "D:\ChatGPT\hammer\hirata_audio\test_only\content\sounds\hirata"
+
+evtcheck 还会在本机的 D 盘 CS2 安装目录中只读检查示例事件库。
+uitest 是 WPF 离屏检查，以上命令使用本机合成测试音频和默认的正式项目事件库，不播放声音、不写回音频。
+valvecheck 目录保留了此机的隔离编译验证工程和 verified.json。该项依赖本机 Valve 工具和测试工程目录布局，不属于日常使用或发布的前置条件。
+
+2.0 设计器使用 AvalonEdit 6.3.1.120（MIT，见 AvalonEdit-LICENSE.txt），首次构建需可还原 NuGet 包。
+dotnet run --project .\designcheck -c Release
+dotnet run --project .\catalogcheck -c Release
+dotnet run --project .\codecheck -c Release
+dotnet run --project .\studiouicheck -c Release
+上述四项分别覆盖选择性合并与恢复、参数往返、编辑器补全、双向表单与批量生成。平田宅邸导入入口独立调用本机 D:\ChatGPT\hammer\hirata_audio\import_audio.py，需要保留该工作区与本机工具。

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Echo</RootNamespace>
+    <ApplicationIcon>../app/echo.ico</ApplicationIcon>
+    <RunWorkingDirectory>$(MSBuildProjectDirectory)</RunWorkingDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <Compile Include="../app/*.cs" Exclude="../app/App.xaml.cs" Link="%(Filename)%(Extension)" />
+    <Page Include="../app/Styles.xaml;../app/MainWindow.xaml;../app/FolderWindow.xaml;../app/AudioStrip.xaml;../app/CodePane.xaml;../app/StudioWindow.xaml"
+          Link="%(Filename)%(Extension)" />
+    <Resource Include="../app/echo.ico;../app/avatar.png" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

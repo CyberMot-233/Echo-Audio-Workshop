@@ -1,0 +1,148 @@
+<Window x:Class="Echo.StudioWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Echo"
+    Title="声音事件设计器 · Echo" Style="{StaticResource HostWindow}" Width="1260" Height="826" MinWidth="936" MinHeight="586"
+    WindowStartupLocation="CenterOwner" PreviewKeyDown="Shortcut" ShowInTaskbar="False">
+    <WindowChrome.WindowChrome><WindowChrome CaptionHeight="52" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style x:Key="Panel" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10"/><Setter Property="Background" Value="{StaticResource Surface}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Rule}"/><Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style x:Key="SmallButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="9,0"/><Setter Property="Height" Value="30"/><Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style x:Key="Literal" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/><Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="8,0"/><Setter Property="Height" Value="32"/>
+        </Style>
+        <Style x:Key="GroupToggle" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="Height" Value="35"/><Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+                <Border x:Name="Strip" CornerRadius="5" Padding="10,0" Background="{StaticResource Raised}">
+                    <DockPanel VerticalAlignment="Center">
+                        <Path x:Name="Arrow" Style="{StaticResource Glyph}" Data="{StaticResource iRight}" Width="10" Height="10" Margin="0,0,10,0"/>
+                        <TextBlock DockPanel.Dock="Right" FontSize="12" Text="{TemplateBinding Tag}" Foreground="{StaticResource Quiet}"/>
+                        <ContentPresenter/>
+                    </DockPanel>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsChecked" Value="True"><Setter TargetName="Arrow" Property="Data" Value="{StaticResource iDown}"/><Setter Property="Foreground" Value="{StaticResource Accent}"/></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Strip" Property="Background" Value="#2D3234"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Strip" Property="Background" Value="#27453F"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
+        </Style>
+    </Window.Resources>
+    <Grid Style="{StaticResource ChromeSurface}">
+        <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition/><RowDefinition Height="64"/></Grid.RowDefinitions>
+        <Border BorderBrush="{StaticResource Rule}" Background="{StaticResource Surface}" BorderThickness="0,0,0,1" Padding="17,0,6,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button x:Name="BatchButton" Click="ToggleBatch" Style="{StaticResource SmallButton}" ToolTip="按当前事件生成多个事件 (Ctrl+B)">
+                        <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Glyph}" Width="14" Data="{StaticResource iList}"/><TextBlock Margin="7,0,0,0" Text="批量生成"/></StackPanel>
+                    </Button>
+                    <Button x:Name="CopyButton" Click="Copy" Style="{StaticResource SmallButton}" Margin="8,0" ToolTip="复制右侧全部代码">
+                        <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Glyph}" Width="14" Data="{StaticResource iCopy}"/><TextBlock Margin="7,0,0,0" Text="复制代码"/></StackPanel>
+                    </Button>
+                    <Button x:Name="ExportButton" Click="Export" Style="{StaticResource SmallButton}" ToolTip="导出含文件头与外层括号的新文件 (Ctrl+S)">
+                        <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Glyph}" Width="14" Data="{StaticResource iDownload}"/><TextBlock Margin="7,0,0,0" Text="导出 .vsndevts"/></StackPanel>
+                    </Button>
+                    <Border Width="1" Height="18" Background="{StaticResource Rim}" Margin="15,0,8,0"/>
+                    <Button ToolTip="最大化 / 还原" Click="Maximize" Style="{StaticResource WinBtn}"><Path Style="{StaticResource Glyph}" Data="{StaticResource iMax}" Width="11" StrokeThickness="1.1"/></Button>
+                    <Button ToolTip="关闭" Click="Dismiss" Style="{StaticResource WinClose}"><Path Style="{StaticResource Glyph}" Data="{StaticResource iClose}" Width="12" StrokeThickness="1.15"/></Button>
+                </StackPanel>
+                <Border Style="{StaticResource Avatar}" Width="28" Height="28"/>
+                <TextBlock Style="{StaticResource Title}" Margin="11,0,12,0" Text="声音事件设计器"/>
+                <TextBlock Style="{StaticResource Hint}" Text="ECHO  /  STUDIO" FontFamily="{StaticResource MonoFont}"/>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Row="1" Margin="16,15,16,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="43*" MinWidth="400"/><ColumnDefinition Width="12"/><ColumnDefinition Width="57*" MinWidth="424"/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Panel}">
+                <Grid Margin="13,10,12,10">
+                    <Grid.RowDefinitions><RowDefinition Height="39"/><RowDefinition Height="43"/><RowDefinition Height="52"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DockPanel VerticalAlignment="Center">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                            <Button x:Name="Previous" Click="Navigate" Tag="-1" Style="{StaticResource IconButton}" ToolTip="上一个事件"><Path Style="{StaticResource Glyph}" Data="{StaticResource iRight}" Width="12"><Path.LayoutTransform><RotateTransform Angle="180"/></Path.LayoutTransform></Path></Button>
+                            <TextBlock x:Name="Counter" Style="{StaticResource Hint}" FontFamily="{StaticResource MonoFont}" Margin="4,0"/>
+                            <Button x:Name="Next" Click="Navigate" Tag="1" Style="{StaticResource IconButton}" ToolTip="下一个事件"><Path Style="{StaticResource Glyph}" Data="{StaticResource iRight}" Width="12"/></Button>
+                        </StackPanel>
+                        <TextBlock Text="事件名称" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBox x:Name="EventName" Style="{StaticResource Literal}" TextChanged="NameChanged" AutomationProperties.Name="事件名称" ToolTip="只修改当前草稿中的名称。改名后请检查地图中的引用。"/>
+                    </DockPanel>
+                    <StackPanel Grid.Row="1" x:Name="Presets" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="在当前事件上应用预设，保留音轨路径。可用撤销恢复。">
+                        <TextBlock Text="预设" Style="{StaticResource Hint}" Margin="0,0,10,0"/>
+                        <Button x:Name="SpacePreset" Style="{StaticResource SmallButton}" Content="3D 环境" Tag="space" Click="Preset"/>
+                        <Button x:Name="MusicPreset" Style="{StaticResource SmallButton}" Margin="5,0,0,0" Content="音乐" Tag="music" Click="Preset"/>
+                        <Button Style="{StaticResource SmallButton}" Margin="5,0,0,0" Content="门声" Tag="door" Click="Preset"/>
+                        <Button Style="{StaticResource SmallButton}" Margin="5,0,0,0" Content="脚步" Tag="step" Click="Preset"/>
+                        <Button Style="{StaticResource SmallButton}" Margin="5,0,0,0" Content="界面" Tag="ui" Click="Preset"/>
+                    </StackPanel>
+                    <Grid Grid.Row="2" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBox x:Name="Find" Padding="33,0,7,0" Height="34" TextChanged="FilterChanged" AutomationProperties.Name="搜索属性"/>
+                        <Path Style="{StaticResource Glyph}" Data="{StaticResource iSearch}" Stroke="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="10,0,0,0" IsHitTestVisible="False" Width="15"/>
+                        <TextBlock x:Name="FindHint" Style="{StaticResource Hint}" Text="中文、键名或说明  Ctrl+F" Margin="34,0,4,0" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
+                        <CheckBox Grid.Column="1" x:Name="ActiveOnly" Margin="13,0,0,0" Content="只看已启用" Click="FilterChanged"/>
+                    </Grid>
+                    <ScrollViewer x:Name="FieldScroll" Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
+                        <StackPanel x:Name="Groups" Margin="0,0,4,0"/>
+                    </ScrollViewer>
+                    <Border Grid.Row="4" BorderBrush="{StaticResource Rule}" BorderThickness="0,1,0,0" Padding="3,9,0,0">
+                        <TextBlock x:Name="FieldTip" TextWrapping="Wrap" Style="{StaticResource Hint}" MaxHeight="56" TextTrimming="CharacterEllipsis"/>
+                    </Border>
+                </Grid>
+            </Border>
+            <GridSplitter Grid.Column="1" Width="8" Background="Transparent" HorizontalAlignment="Center" ResizeBehavior="PreviousAndNext" ShowsPreview="True"/>
+            <Border Grid.Column="2" Style="{StaticResource Panel}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="51"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="36"/></Grid.RowDefinitions>
+                    <DockPanel Margin="14,0,8,0">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <CheckBox x:Name="Full" Content="完整文件" Click="Reformat" ToolTip="勾选后加入 KV3 文件头及外层括号。取消则显示事件片段。"/>
+                            <CheckBox x:Name="Comments" Content="中文注释" Margin="14,0,10,0" Click="Reformat" ToolTip="重新生成字段注释；手写注释请先复制备份。"/>
+                            <Button x:Name="UndoButton" Style="{StaticResource IconButton}" Click="UndoEdit" ToolTip="撤销上一次代码或表单修改"><Path Style="{StaticResource Glyph}" Data="{StaticResource iUndo}" Width="15"/></Button>
+                            <Button x:Name="FormatButton" Click="Reformat" Style="{StaticResource IconButton}" ToolTip="格式化代码并重建注释 (Ctrl+Shift+F)"><Path Style="{StaticResource Glyph}" Data="{StaticResource iFormat}"/></Button>
+                        </StackPanel>
+                        <Path Style="{StaticResource Glyph}" Data="{StaticResource iCode}" Stroke="{StaticResource Accent}" Margin="0,0,8,0"/>
+                        <TextBlock Style="{StaticResource Title}" Text="KV3" FontFamily="{StaticResource MonoFont}"/>
+                    </DockPanel>
+                    <Border Grid.Row="1" BorderThickness="0,1" BorderBrush="{StaticResource Rule}"><local:CodePane x:Name="Code"/></Border>
+                    <Border Grid.Row="2" x:Name="BatchPanel" Visibility="Collapsed" Padding="14,9,14,10" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Rule}">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition Height="Auto"/><RowDefinition Height="39"/></Grid.RowDefinitions>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Click="ToggleBatch" ToolTip="收起批量生成"><Path Style="{StaticResource Glyph}" Data="{StaticResource iClose}" Width="12"/></Button>
+                                <TextBlock Text="统一前缀" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                <TextBox x:Name="Prefix" Style="{StaticResource Literal}" ToolTip="例如 Map.Ambient.，注意保留末尾的点。" AutomationProperties.Name="统一前缀"/>
+                            </DockPanel>
+                            <Grid Grid.Row="1" Margin="0,8,0,5">
+                                <TextBox x:Name="Lines" Height="85" AcceptsReturn="True" AcceptsTab="True" Padding="9,6" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="{StaticResource MonoFont}" AutomationProperties.Name="批量事件，每行 事件名 | 音频路径"/>
+                                <TextBlock IsHitTestVisible="False" VerticalAlignment="Top" Text="每行一个事件，省略路径时沿用当前音轨。&#10;Rain  | ambient/rain.mp3&#10;Water | ambient/water.wav" Margin="11,8,6,0" Foreground="{StaticResource Quiet}" FontSize="12">
+                                    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=Lines}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <DockPanel Grid.Row="2">
+                                <Button x:Name="GenerateButton" DockPanel.Dock="Right" Click="Generate" Content="生成草稿" Style="{StaticResource SmallButton}"/>
+                                <CheckBox x:Name="Append" Content="保留现有事件" ToolTip="关闭后将替换整个草稿，可用右上角撤销恢复。"/>
+                                <TextBlock x:Name="BatchMode" Margin="12,0,8,0" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                        </Grid>
+                    </Border>
+                    <DockPanel Grid.Row="3" Margin="13,0,14,0">
+                        <TextBlock x:Name="CodeCount" DockPanel.Dock="Right" Style="{StaticResource Hint}" FontFamily="{StaticResource MonoFont}"/>
+                        <TextBlock x:Name="Validation" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+        <DockPanel Grid.Row="2" Margin="19,0,17,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
+                <Button Content="关闭" Click="Dismiss"/>
+                <Button x:Name="ApplyButton" Margin="10,0,0,0" Style="{StaticResource Primary}" Content="应用到事件库" Click="Submit" ToolTip="将草稿交给主窗口合并"/>
+            </StackPanel>
+            <Button x:Name="Locate" DockPanel.Dock="Right" Visibility="Collapsed" Style="{StaticResource SmallButton}" Content="定位错误" Click="LocateError"/>
+            <TextBlock x:Name="Message" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="47" VerticalAlignment="Center" ToolTipService.ShowDuration="25000"/>
+        </DockPanel>
+    </Grid>
+</Window>
